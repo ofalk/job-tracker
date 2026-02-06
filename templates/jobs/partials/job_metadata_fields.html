@@ -1,0 +1,71 @@
+{% if error %}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+    {{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Company</label>
+        <input type="text" name="company" class="form-control"
+            value="{{ data.company|default:form.company.value|default:form.company.field.initial|default:'' }}"
+            required>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Job Title</label>
+        <input type="text" name="title" class="form-control"
+            value="{{ data.title|default:form.title.value|default:form.title.field.initial|default:'' }}" required>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Salary Indication</label>
+        <input type="text" name="salary_indication" class="form-control"
+            value="{{ data.salary_indication|default:form.salary_indication.value|default:form.salary_indication.field.initial|default:'' }}">
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">Location</label>
+        <div class="input-group">
+            <input type="text" name="location" class="form-control"
+                value="{{ data.location|default:form.location.value|default:form.location.field.initial|default:'' }}">
+            <div class="input-group-text">
+                <div class="form-check mb-0">
+                    {% if data.is_remote or form.is_remote.value|default:form.is_remote.field.initial %}
+                    <input class="form-check-input mt-0" type="checkbox" name="is_remote" id="id_is_remote" checked>
+                    {% else %}
+                    <input class="form-check-input mt-0" type="checkbox" name="is_remote" id="id_is_remote">
+                    {% endif %}
+                    <label class="form-check-label ms-1" for="id_is_remote">Remote</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea name="description" class="form-control"
+        rows="5">{{ data.description|default:form.description.value|default:form.description.field.initial|default:'' }}</textarea>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Requirements</label>
+    <textarea name="requirements" class="form-control" rows="5"
+        placeholder="Key requirements...">{{ data.requirements|default:form.requirements.value|default:form.requirements.field.initial|default:'' }}</textarea>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Skills</label>
+    <textarea name="skills" class="form-control" rows="3"
+        placeholder="Python, SQL, AWS...">{{ data.skills|default:form.skills.value|default:form.skills.field.initial|default:'' }}</textarea>
+</div>
+
+<!-- Hidden fields for social links and logo -->
+<input type="hidden" name="company_logo"
+    value="{{ data.company_logo|default:form.company_logo.value|default:form.company_logo.field.initial|default:'' }}">
+<input type="hidden" name="linkedin_url"
+    value="{{ data.linkedin_url|default:form.linkedin_url.value|default:form.linkedin_url.field.initial|default:'' }}">
+<input type="hidden" name="twitter_url"
+    value="{{ data.twitter_url|default:form.twitter_url.value|default:form.twitter_url.field.initial|default:'' }}">

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Import Applications{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Import Applications</h1>
+            <a href="{% url 'jobs:list' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to List
+            </a>
+        </div>
+
+        <div class="card mb-4 shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Instructions</h5>
+            </div>
+            <div class="card-body">
+                <p>Upload a CSV file exported from your Google Spreadsheet or another tool. The importer expects the
+                    following columns:</p>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Column</th>
+                                <th>Description</th>
+                                <th>Required</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><code>Company</code></td>
+                                <td>The name of the company.</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>Title</code></td>
+                                <td>The job title.</td>
+                                <td>Yes</td>
+                            </tr>
+                            <tr>
+                                <td><code>Applied</code></td>
+                                <td>'y' for applied, anything else for not applied.</td>
+                                <td>No</td>
+                            </tr>
+                            <tr>
+                                <td><code>Date</code></td>
+                                <td>Date of application (e.g., YYYY-MM-DD).</td>
+                                <td>No</td>
+                            </tr>
+                            <tr>
+                                <td><code>Location</code></td>
+                                <td>Job location.</td>
+                                <td>No</td>
+                            </tr>
+                            <tr>
+                                <td><code>URL</code></td>
+                                <td>URL to the job posting.</td>
+                                <td>No</td>
+                            </tr>
+                            <tr>
+                                <td><code>Salary indication</code></td>
+                                <td>Salary information or metadata.</td>
+                                <td>No</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="alert alert-info mt-2 mb-0">
+                    <i class="bi bi-info-circle"></i> <strong>Note:</strong> Duplicates will be skipped based on URL or
+                    Company/Title combination.
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        {{ form.csv_file.label_tag }}
+                        {{ form.csv_file }}
+                        {% if form.csv_file.help_text %}
+                        <div class="form-text">{{ form.csv_file.help_text }}</div>
+                        {% endif %}
+                        {% for error in form.csv_file.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-upload"></i> Start Import
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

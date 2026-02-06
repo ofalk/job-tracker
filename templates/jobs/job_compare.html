@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Compare Job vs CV{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="mb-1">{{ job.title }}</h1>
+        <div class="text-muted">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}</div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'jobs:list' %}" class="btn btn-outline-secondary">Back</a>
+        {% if job.url %}
+        <a href="{{ job.url }}" target="_blank" class="btn btn-outline-primary">
+            View Posting <i class="bi bi-box-arrow-up-right ms-1"></i>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Compare With CV</h5>
+            </div>
+            <div class="card-body">
+                {% if cvs %}
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="cv-select" class="form-label">Select CV</label>
+                        <select class="form-select" id="cv-select" name="cv_id" required>
+                            <option value="" disabled {% if not selected_cv_id %}selected{% endif %}>Choose a CV</option>
+                            {% for cv in cvs %}
+                            <option value="{{ cv.id }}" {% if selected_cv_id == cv.id %}selected{% endif %}>
+                                {{ cv.filename }} ({{ cv.created_at|date:"M d, Y" }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-lightning-charge"></i> Compare
+                    </button>
+                </form>
+                {% else %}
+                <div class="text-muted">No CVs uploaded yet.</div>
+                <a href="{% url 'users:profile' %}" class="btn btn-outline-primary mt-3">Upload a CV</a>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white">
+                <small class="text-muted">Comparison uses your LLM service and may take a few seconds.</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Job Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-2"><strong>Title:</strong> {{ job.title }}</div>
+                <div class="mb-2"><strong>Company:</strong> {{ job.company }}</div>
+                <div class="mb-2"><strong>Location:</strong> {{ job.location|default:"-" }}</div>
+                <div class="mb-2"><strong>Salary:</strong> {{ job.salary_indication|default:"-" }}</div>
+                {% if job.description %}
+                <hr>
+                <div class="text-muted">{{ job.description }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Comparison Result</h5>
+            </div>
+            <div class="card-body">
+                {% if comparison %}
+                <div class="d-flex align-items-center mb-3">
+                    <div class="display-6 fw-bold me-3">{{ comparison.overall_fit }}%</div>
+                    <div>
+                        <div class="text-muted">Overall fit</div>
+                        <div class="small text-muted">LLM-based assessment</div>
+                    </div>
+                </div>
+
+                {% if comparison.tailored_summary %}
+                <p>{{ comparison.tailored_summary }}</p>
+                {% endif %}
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Strengths</h6>
+                        {% if comparison.strengths %}
+                        <ul>
+                            {% for item in comparison.strengths %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="text-muted">No strengths detected.</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Gaps</h6>
+                        {% if comparison.gaps %}
+                        <ul>
+                            {% for item in comparison.gaps %}
+                            <li>{{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="text-muted">No gaps detected.</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <h6>Recommended Keywords</h6>
+                    {% if comparison.recommended_keywords %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for item in comparison.recommended_keywords %}
+                        <span class="badge bg-light text-dark border">{{ item }}</span>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-muted">No keywords suggested.</div>
+                    {% endif %}
+                </div>
+
+                <div class="mt-3">
+                    <h6>Next Steps</h6>
+                    {% if comparison.next_steps %}
+                    <ul>
+                        {% for item in comparison.next_steps %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="text-muted">No next steps provided.</div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <div class="text-muted">Select a CV to generate a comparison.</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

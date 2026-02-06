@@ -1,0 +1,129 @@
+<form id="bulk-delete-form" action="{% url 'jobs:bulk_delete' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="status" value="{{ request.GET.status }}">
+    <input type="hidden" name="select_all_pages" id="select-all-pages-input" value="false">
+
+    {% if is_paginated and paginator.count > jobs|length %}
+    <div id="select-all-banner" class="alert alert-info py-2 mb-2 d-none text-center">
+        <span id="select-page-text">All {{ jobs|length }} applications on this page are selected.</span>
+        <a href="#" id="select-all-pages-link" class="fw-bold">Select all {{ paginator.count }} applications</a>
+        <span id="all-selected-text" class="d-none fw-bold">All {{ paginator.count }} applications are selected.</span>
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width: 40px;">
+                        <input type="checkbox" class="form-check-input" id="select-all" autocomplete="off">
+                    </th>
+                    <th>Company</th>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Applied Date</th>
+                    <th>Salary</th>
+                    <th>Location</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for job in jobs %}
+                <tr>
+                    <td>
+                        <input type="checkbox" class="form-check-input job-checkbox" name="job_ids" value="{{ job.pk }}"
+                            autocomplete="off">
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            {% if job.company_logo %}
+                            <img src="{{ job.company_logo }}" alt="{{ job.company }}" class="me-2 rounded"
+                                style="width: 24px; height: 24px; object-fit: contain;">
+                            {% endif %}
+                            <span>{{ job.company }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <a href="{{ job.url }}" target="_blank" class="text-decoration-none fw-bold me-2">
+                                {{ job.title }} <i class="bi bi-box-arrow-up-right small"></i>
+                            </a>
+                            <div class="ms-auto d-flex gap-1">
+                                {% if job.linkedin_url %}
+                                <a href="{{ job.linkedin_url }}" target="_blank" class="text-primary" title="LinkedIn">
+                                    <i class="bi bi-linkedin"></i>
+                                </a>
+                                {% endif %}
+                                {% if job.twitter_url %}
+                                <a href="{{ job.twitter_url }}" target="_blank" class="text-dark" title="Twitter/X">
+                                    <i class="bi bi-twitter-x"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if job.is_rejected %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% elif job.is_applied %}
+                        <span class="badge bg-success">Applied</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">To Apply</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if job.applied_date %}
+                        {{ job.applied_date }}
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ job.salary_indication|default:"-" }}</td>
+                    <td>{{ job.location|default:"-" }}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{% url 'jobs:compare' job.pk %}" class="btn btn-outline-primary" title="Compare">
+                                <i class="bi bi-lightning-charge"></i>
+                            </a>
+                            <a href="{% url 'jobs:update' job.pk %}" class="btn btn-outline-secondary" title="Edit">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">
+                        No applications found. <a href="{% url 'jobs:create' %}">Add your first one!</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>
+
+<!-- Pagination (basic) -->
+{% if is_paginated %}
+<nav aria-label="Page navigation" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" hx-get="?page={{ page_obj.previous_page_number }}" hx-target="#job-list-container"
+                href="#">Previous</a>
+        </li>
+        {% endif %}
+
+        <li class="page-item disabled">
+            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" hx-get="?page={{ page_obj.next_page_number }}" hx-target="#job-list-container"
+                href="#">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

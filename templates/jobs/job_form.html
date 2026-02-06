@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit Application{% else %}New Application{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h4 class="mb-0">{% if form.instance.pk %}Edit Application{% else %}New Application{% endif %}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="job-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <!-- URL Field with Parser HTMX Trigger -->
+                    <div class="mb-3">
+                        <label for="{{ form.url.id_for_label }}" class="form-label">Job URL</label>
+                        <div class="input-group">
+                            {{ form.url }}
+                            <div class="input-group-text htmx-indicator" id="url-spinner">
+                                <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-text" id="url-status">Paste the job link to auto-fill details (where possible).
+                        </div>
+                        {{ form.url.errors }}
+                    </div>
+
+                    <!-- Metadata Fields Container (Updated by HTMX) -->
+                    <div id="job-metadata">
+                        {% include "jobs/partials/job_metadata_fields.html" %}
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form.is_applied }}
+                                <label class="form-check-label" for="{{ form.is_applied.id_for_label }}">I have
+                                    applied</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check form-switch">
+                                {{ form.is_rejected }}
+                                <label class="form-check-label"
+                                    for="{{ form.is_rejected.id_for_label }}">Rejected</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.comments.id_for_label }}" class="form-label">Comments / Notes</label>
+                        {{ form.comments }}
+                        {{ form.comments.errors }}
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{% url 'jobs:list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Application</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        {% if form.instance.pk %}
+        <div class="text-end mt-3">
+            <button type="button" class="btn btn-link text-danger text-decoration-none" data-bs-toggle="modal"
+                data-bs-target="#deleteModal">
+                Delete Application
+            </button>
+        </div>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">Are you sure you want to delete this application?</p>
+                        <p class="text-muted small mb-0">This action cannot be undone.</p>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form action="{% url 'jobs:delete' form.instance.pk %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Delete Application</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
