@@ -140,8 +140,10 @@ class ParseUrlView(LoginRequiredMixin, View):
     def _run_parser(self, url, task_id, user):
         parser = JobParser()
 
+        from asgiref.sync import sync_to_async
+
         async def progress_callback(msg):
-            cache.set(
+            await sync_to_async(cache.set)(
                 f"parse_progress_{task_id}", {"status": msg, "complete": False}, 300
             )
 

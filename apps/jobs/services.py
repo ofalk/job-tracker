@@ -412,7 +412,7 @@ class JobParser:
         if should_use_llm:
             try:
                 await update_status("Step 4/4: Enhancing data with LLM extraction...")
-                llm_data = self._extract_with_llm(soup, data)
+                llm_data = await asyncio.to_thread(self._extract_with_llm, soup, data)
 
                 # Merge logic: favor LLM for Description/Location/Salary, but maybe keep Title/Company if we got them reliably from metadata?
                 # Actually, LLM might clean the title better. Let's merge if the value is missing or if LLM seems better?

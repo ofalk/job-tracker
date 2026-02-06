@@ -157,8 +157,17 @@ DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="noreply@jobtracker.lo
 
 from django.contrib.messages import constants as messages
 
+
 MESSAGE_TAGS = {
     messages.ERROR: "danger",
+}
+
+# Cache Configuration
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "job_tracker_cache",
+    }
 }
 
 # LLM Configuration
