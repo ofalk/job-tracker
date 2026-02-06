@@ -295,6 +295,6 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## Acknowledgments
 
-- Built with Django and HTMX
-- AI parsing powered by local LLM providers
-- Avatar support via Libravatar
+- Built with [Django](https://www.djangoproject.com/) and [HTMX](https://htmx.org/)
+- AI parsing powered by local LLM providers (but could be enhanced easily to use others)
+- Avatar support via [Libravatar](https://libravatar.org)
